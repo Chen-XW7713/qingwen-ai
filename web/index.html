@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#143c35"><title>清文 · AI 文本检测与改写</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"></head>
+<body>
+<aside class="rail">
+ <a class="brand" href="/" aria-label="清文首页"><span class="brand-mark">文<span></span></span><span>清文<small>QINGWEN</small></span></a>
+ <div class="rail-label">写作工作台</div>
+ <button class="rail-link active" data-tab="detect"><span class="nav-icon">⌕</span>文本检测<span class="nav-tag">BETA</span></button>
+ <button class="rail-link" data-tab="rewrite"><span class="nav-icon">✎</span>参考改写</button>
+ <button class="rail-link" data-tab="guide"><span class="nav-icon">▤</span>使用说明</button>
+ <div class="rail-bottom"><div class="privacy-icon">◈</div><strong>文字留在你的设备</strong><p>浏览器模式在本机计算。<br>主动选择 API 改写时才发送文本。</p><button class="text-button" id="settings-open">运行设置 <span>⚙</span></button><span class="rail-version">清文工作台 · v0.1</span></div>
+</aside>
+<div class="workspace">
+ <header class="topbar"><div class="breadcrumb">工作台 <span>/</span> <strong id="page-label">文本检测</strong></div><div class="runtime-badge"><i></i><span id="engine-status">浏览器本地推理</span><button id="settings-top" class="icon-button" aria-label="运行设置" title="运行设置">⚙</button></div></header>
+ <main>
+ <section class="intro"><div><div class="eyebrow">CLEAR WORDS. YOUR VOICE.</div><h1>读懂文本特征，写出自己的表达。</h1><p>检测 AI 文本特征，定位需要关注的段落，获取保留原意的参考改写。</p></div><span class="intro-note">中文写作工具 <span>01 / 工作台</span></span></section>
+ <section id="guide-view" class="guide-view" hidden><h2>先理解结果，再决定如何修改。</h2><div class="guide-grid"><article><b>01</b><h3>使用真实模型</h3><p>检测采用中文 AIGC 分类模型，不由聊天模型估算百分比。首次下载约百兆模型文件，浏览器会缓存。</p></article><article><b>02</b><h3>分数的含义</h3><p>“高风险片段占比”是达到本工具实验阈值的片段字符占比。分类分数不是实际 AI 创作比例，也不是知网结果。</p></article><article><b>03</b><h3>保留原意</h3><p>改写默认用浏览器轻量模型，首次需下载更大的模型。可配置自己的 API。提交前核对事实、数据、引文和结论。</p></article></div><div class="method-box"><h3>模型与统计口径</h3><p>浏览器：yuchuantian/AIGC_detector_zhv3 的第三方 ONNX 量化转换。每段最多约280字符，完整覆盖输入；高风险阈值0.80，关注阈值0.50，均未经目标语料校准。空白不计入占比，重叠片段不重复计数。80字符以下不检测。</p><p>模型来源：<a href="https://github.com/YuchuanTian/AIGC_text_detector" target="_blank" rel="noreferrer">作者代码</a> · <a href="https://huggingface.co/krito2025/aigc-detector-zh-onnx" target="_blank" rel="noreferrer">浏览器量化模型</a> · <a href="https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct" target="_blank" rel="noreferrer">本地改写模型</a>。量化与原始模型可能有数值差异。</p></div></section>
+ <section id="work-view">
+ <div class="mode-toolbar"><div class="mode-switch" aria-label="写作类型"><button class="selected" data-mode="academic">学术写作</button><button data-mode="general">通用写作</button></div><span id="mode-description">保护术语、数据、引文与结论边界</span><button class="text-button" id="sample">试用示例 <span>↗</span></button></div>
+ <div class="editor-grid">
+  <section class="card input-card"><div class="card-heading"><div><span class="square-icon">T</span><h2>原文内容</h2></div><button id="clear" class="icon-button" title="清空文本" aria-label="清空文本">⌫</button></div>
+   <textarea id="editor" maxlength="12000" placeholder="在这里粘贴你想检测的文字…&#10;&#10;支持论文段落、文章、报告和日常写作。建议输入80字以上，以便模型获得足够的上下文。" aria-label="待检测文本" spellcheck="false"></textarea>
+   <div class="editor-meta"><span><b id="char-count">0</b> / 6,000 字符</span><span>仅支持中文为主的文本</span></div>
+   <div class="input-actions"><button id="detect" class="primary-button"><span>⌕</span> 开始检测</button><button id="rewrite-direct" class="secondary-button">生成参考改写</button></div>
+   <div class="subtle-note"><span>◈</span> 浏览器检测不上传正文 · 无需注册</div>
+  </section>
+  <section class="card result-card"><div class="card-heading"><div><span class="square-icon green">◉</span><h2>检测报告</h2></div><span class="pill">实验版</span></div>
+   <div id="report-empty" class="empty-state"><div class="empty-art"><div></div><span>≋</span><i></i></div><h3>从一段文字开始</h3><p>检测完成后，在这里查看文本特征<br>与需要关注的片段。</p><div class="empty-steps"><span>输入文本</span><b>·</b><span>识别特征</span><b>·</b><span>参考改写</span></div></div>
+   <div id="report-loading" class="loading-state" hidden><span class="spinner"></span><h3 id="loading-title">正在准备检测模型</h3><p id="loading-detail">首次使用需要下载模型，后续可使用本地缓存。</p><div class="progress-track"><div id="progress-bar"></div></div><button class="text-button" id="cancel-task">取消任务</button></div>
+   <div id="report-result" hidden><div class="score-row"><div><span class="metric-label">高风险片段占比 <button class="help-dot" title="按本工具实验阈值标记的片段字符占比，不是实际AI创作比例。">?</button></span><strong class="score" id="score">—</strong><span id="risk-label" class="risk-label">—</span></div><div class="score-ring" id="score-ring"><span>AI<br><small>特征参考</small></span></div></div>
+    <div class="report-stats"><div><span>纳入检测</span><b id="covered">—</b></div><div><span>关注片段</span><b id="flagged">—</b></div><div><span>检测耗时</span><b id="elapsed">—</b></div></div>
+    <div class="report-section-heading"><h3>片段分析</h3><div class="legend"><i></i>高风险 <i></i>需关注</div></div><div id="segments" class="segments"></div>
+    <div class="report-footer"><span id="report-model"></span><button class="text-button" id="export-report">导出报告</button></div>
+   </div>
+  </section>
+ </div>
+ <section class="card rewrite-card" id="rewrite-section"><div class="card-heading"><div><span class="square-icon">✎</span><h2>参考改写</h2><span class="pill neutral">AI 辅助生成</span></div><button class="text-button" id="copy-rewrite" disabled>复制改写</button></div><div id="rewrite-empty" class="rewrite-placeholder"><div><h3>表达可以调整，事实需要保留。</h3><p>检测后选择片段，或直接为左侧原文生成参考改写。</p></div><span>保留事实 <b>·</b> 减少重复 <b>·</b> 调整表达</span></div><div id="rewrite-progress" class="rewrite-progress" hidden><span class="spinner"></span><span id="rewrite-status">正在生成参考改写…</span><button class="text-button" id="cancel-rewrite">取消</button></div><div id="rewrite-content" hidden><div class="compare-grid"><div><div class="compare-label">原文</div><p id="rewrite-original"></p></div><div><div class="compare-label">参考改写 <span>AI 辅助生成</span></div><p id="rewrite-output"></p></div></div><div id="fact-warning" class="fact-warning" hidden></div><div class="rewrite-bottom"><span id="rewrite-engine">请核对事实、数字、引用及结论强度。</span><button class="secondary-button" id="recheck">将改写放入编辑器并复检</button></div></div></section>
+ <div class="bottom-note"><span>◉</span><p>结果用于写作参考，可能误判。不等同于知网等平台报告，也不构成对作者或学术行为的认定。</p><button class="text-button" id="method-open">了解检测方法</button></div>
+ </section>
+ <footer>清文 QINGWEN <span>让每一次修改，都有迹可循。</span><span>v0.1 · 浏览器优先</span></footer>
+ </main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="settings"><form method="dialog"><div class="dialog-heading"><h2>运行设置</h2><button class="icon-button" aria-label="关闭设置">×</button></div><p>检测和轻量改写可直接在浏览器运行，无需密钥。首次下载的模型保存在浏览器缓存中。</p><label>检测引擎<select id="engine-select"><option value="browser">浏览器本地模型（无需服务器）</option><option value="server">本机 Python 服务</option></select></label><label>改写引擎<select id="rewrite-select"><option value="browser">浏览器轻量模型（免费，质量有限）</option><option value="server">服务端 API（在 .env 配置密钥）</option></select></label><p class="settings-note">浏览器模型从 Hugging Face 下载，首次约数百 MB。网络失败会显示错误，可重试。本机/API模式仅在对应服务已启动、配置完成时可用。</p><div class="dialog-actions"><button class="primary-button" id="save-settings">保存设置</button></div></form></dialog>
+<script type="module" src="/app.js"></script>
+</body></html>

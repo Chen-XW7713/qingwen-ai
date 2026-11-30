@@ -1,0 +1,16 @@
+.venv/
+models/
+.env
+__pycache__/
+*.log
+*.pid
+qa/
+artifacts/
+.sites/
+node_modules/
+
+dist/
+.openai/
+.env.*
+!.env.example
+.pytest_cache/
